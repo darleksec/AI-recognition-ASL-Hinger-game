@@ -28,7 +28,7 @@ def play(state, agentA, agentB):
             names.append(agents[i].name)
 
     # Both players start with 100 points
-    scores = [100, 100]
+    players_scores = [100, 100]
 
     # agentA moves first as it is stored at index 0
     turn = 0
@@ -39,8 +39,8 @@ def play(state, agentA, agentB):
     # The game play loops until there are no more counters  
     while not state.is_game_over():
         current_agent = agents[turn]
-        # calculates the opponents index is the current player = 0 then the opponent =1
-        other = 1 - turn
+        # The other player is always the opposite index (0 -> 1, 1 -> 0)
+        opponent_index = 1 - turn
         print(f"{names[turn]}'s turn")
 
         if current_agent is None:
@@ -57,8 +57,8 @@ def play(state, agentA, agentB):
         #if a player chooses Z then the game automatically ends and they loose the game
         if move == 'Z':
             print(f"{names[turn]} declared the end of the game with Z and loses.")
-            print(f"{names[other]} wins with {scores[other]} points.")
-            return names[other], scores[other]
+            print(f"{names[opponent_index]} wins with {players_scores[opponent_index]} points.")
+            return names[opponent_index], players_scores[opponent_index]
 
         # ---------------------------------------------------------------
         # Task 3.3: Detects when a player makes an illegal move
@@ -66,27 +66,25 @@ def play(state, agentA, agentB):
         if not state.is_legal(move):
             #this checks for an invalid move and if it's invalid then the game terminaes and the opponent wins
             print(f"{move} is an illegal move, so {names[turn]} loses.")
-            print(f"{names[other]} wins with {scores[other]} points.")
-            return names[other], scores[other]
+            print(f"{names[opponent_index]} wins with {players_scores[opponent_index]} points.")
+            return names[opponent_index], players_scores[opponent_index]
 
         #Converts the letter into row or column for the board 
         row, col = state.letter_to_cell(move)
-        #this calculates how much the move is worth and if its a hinger then it adds 100 to the score 
-        cost = state.cost(move)
-        bonus = 0
+        move_cost = state.cost(move)
+        hinger_bonus = 0
         if state.is_hinger(row, col):
-            bonus = 100
-            #this updates the players score based on the how much the move costs and if it was a hinger 
-        scores[turn] = scores[turn] - cost + bonus
+            hinger_bonus = 100
+        players_scores[turn] = players_scores[turn] - move_cost + hinger_bonus
 
         state.move(move)
 
-        #this prints the cost, bonus and updated scores and the state of the board after the move
-        print(f"Cost: {cost}, hinger bonus: {bonus}")
-        print(f"Scores: {names[0]} = {scores[0]}, {names[1]} = {scores[1]}")
+        print(f"Cost: {move_cost}, hinger bonus: {hinger_bonus}")
+        print(f"Scores: {names[0]} = {players_scores[0]}, {names[1]} = {players_scores[1]}")
         print(state)
 
-        turn = other
+        # Switch to the other player
+        turn = opponent_index
 
     # -------------------------------------------------------------------
     # Task 3.2: This finalises the out come of the game 
@@ -95,17 +93,13 @@ def play(state, agentA, agentB):
    
    #After all of the ocunters have been removed it prints the final scores
     print("All counters have been removed.")
-    print(f"Final scores: {names[0]} = {scores[0]}, {names[1]} = {scores[1]}")
-
-    #If playerA has the higher score then they win 
-    if scores[0] > scores[1]:
+    print(f"Final scores: {names[0]} = {players_scores[0]}, {names[1]} = {players_scores[1]}")
+    if players_scores[0] > players_scores[1]:
         print(f"{names[0]} wins.")
-        return names[0], scores[0]
-        #If playerB has the higher score then they win
-    if scores[1] > scores[0]:
+        return names[0], players_scores[0]
+    if players_scores[1] > players_scores[0]:
         print(f"{names[1]} wins.")
-        return names[1], scores[1]
-        #If both players have the same score then the game is a draw
+        return names[1], players_scores[1]
     print("The game is a draw.")
     return None
 
@@ -115,7 +109,8 @@ def play(state, agentA, agentB):
 # -----------------------------------------------------------------------
 def tester():
 
-    # This is a fake player that plays a fixed list of moves in order so that we can test illegal moves, Z, and scoring
+    # This is a small fake player that plays a fixed list of moves in order
+    # It lets us force illegal moves, Z, and exact move sequences
     class ScriptedPlayer:
         def __init__(self, name, moves):
             self.name = name
@@ -143,33 +138,33 @@ def tester():
     # Test 2 playing on an empty cell 
     #cell C is an empty cell so the player should loose and Bob should win 
     print("=== Test 2: Illegal move on an empty cell ===")
-    result = play(make_s1(), ScriptedPlayer('Cheater', ['C']), Agent('Bob'))
+    result = play(make_s1(), TestPlayer('Cheater', ['C']), Agent('Bob'))
     print("Illegal move (expected winner Bob):", result)
     print()
 
     # Test 3 - Playing a letter that isn't on the board
     #? isnt a valid letter so the player should loose and Bob should win 
     print("=== Test 3: Invalid letter ===")
-    result = play(make_s1(), ScriptedPlayer('Cheater', ['?']), Agent('Bob'))
+    result = play(make_s1(), TestPlayer('Cheater', ['?']), Agent('Bob'))
     print("Invalid letter (expected winner Bob):", result)
     print()
 
     # Test 4 - Playing Z to end the game
     #B15 should win because the agent should play Z
     print("=== Test 4: Player declares Z ===")
-    result = play(make_s1(), Agent(), ScriptedPlayer('Quitter', ['Z']))
+    result = play(make_s1(), Agent(), TestPlayer('Quitter', ['Z']))
     print("Z declared (expected winner B15):", result)
     print()
 
     # Test 5 - Draw 
     #There are two isolated single counters, each costs 0 and neither is a hinger so bothe players should get 100 points 
     print("=== Test 5: Draw ===")
-    draw_state = State([[1, 0, 0, 0, 0],
+    draw_board = State([[1, 0, 0, 0, 0],
                         [0, 0, 0, 0, 0],
                         [0, 0, 0, 0, 0],
                         [0, 0, 0, 0, 0],
                         [0, 0, 0, 0, 1]])
-    result = play(draw_state, Agent(), Agent('Bob'))
+    result = play(draw_board, Agent(), Agent('Bob'))
     print("Draw (expected None):", result)
     print()
 
@@ -177,23 +172,23 @@ def tester():
     # Alice plays Y (cost 2, no bonus) so her score should be 100 - 2 = 98
     # Bob then plays Z so Alice wins and her score is returned
     print("=== Test 6a: Scoring for Y ===")
-    result = play(make_s1(), ScriptedPlayer('Alice', ['Y']),
-                  ScriptedPlayer('Bob', ['Z']))
+    result = play(make_s1(), TestPlayer('Alice', ['Y']),
+                  TestPlayer('Bob', ['Z']))
     print("Alice after Y (expected ('Alice', 98)):", result)
     print()
 
     # Alice plays Y, Bob plays M (cost 3, hinger +100) so Bob has 100 + 100 - 3 = 197
     # Alice then plays Z so Bob wins and his score is returned
     print("=== Test 6b: Scoring for M ===")
-    result = play(make_s1(), ScriptedPlayer('Alice', ['Y', 'Z']),
-                  ScriptedPlayer('Bob', ['M']))
+    result = play(make_s1(), TestPlayer('Alice', ['Y', 'Z']),
+                  TestPlayer('Bob', ['M']))
     print("Bob after M (expected ('Bob', 197)):", result)
     print()
 
     # Test 7 - Agent returns None
     #when the agent returns none it should be treated as an illegal move instead of crashing the game 
     print("=== Test 7: Agent returns None ===")
-    result = play(make_s1(), ScriptedPlayer('Broken', [None]), Agent('Bob'))
+    result = play(make_s1(), TestPlayer('Broken', [None]), Agent('Bob'))
     print("None move (expected winner Bob):", result)
 
 if __name__ == '__main__':
