@@ -41,6 +41,8 @@ def play(state, agentA, agentB):
         current_agent = agents[turn]
         # The other player is always the opposite index (0 -> 1, 1 -> 0)
         opponent_index = 1 - turn
+        # calculates the opponents index is the current player = 0 then the opponent =1
+        other = 1 - turn
         print(f"{names[turn]}'s turn")
 
         if current_agent is None:
@@ -73,18 +75,28 @@ def play(state, agentA, agentB):
         row, col = state.letter_to_cell(move)
         move_cost = state.cost(move)
         hinger_bonus = 0
+        #this calculates how much the move is worth and if its a hinger then it adds 100 to the score 
+        cost = state.cost(move)
+        bonus = 0
         if state.is_hinger(row, col):
             hinger_bonus = 100
         players_scores[turn] = players_scores[turn] - move_cost + hinger_bonus
+            bonus = 100
+            #this updates the players score based on the how much the move costs and if it was a hinger 
+        scores[turn] = scores[turn] - cost + bonus
 
         state.move(move)
 
         print(f"Cost: {move_cost}, hinger bonus: {hinger_bonus}")
         print(f"Scores: {names[0]} = {players_scores[0]}, {names[1]} = {players_scores[1]}")
+        #this prints the cost, bonus and updated scores and the state of the board after the move
+        print(f"Cost: {cost}, hinger bonus: {bonus}")
+        print(f"Scores: {names[0]} = {scores[0]}, {names[1]} = {scores[1]}")
         print(state)
 
         # Switch to the other player
         turn = opponent_index
+        turn = other
 
     # -------------------------------------------------------------------
     # Task 3.2: This finalises the out come of the game 
@@ -95,11 +107,20 @@ def play(state, agentA, agentB):
     print("All counters have been removed.")
     print(f"Final scores: {names[0]} = {players_scores[0]}, {names[1]} = {players_scores[1]}")
     if players_scores[0] > players_scores[1]:
+    print(f"Final scores: {names[0]} = {scores[0]}, {names[1]} = {scores[1]}")
+
+    #If playerA has the higher score then they win 
+    if scores[0] > scores[1]:
         print(f"{names[0]} wins.")
         return names[0], players_scores[0]
     if players_scores[1] > players_scores[0]:
+        return names[0], scores[0]
+        #If playerB has the higher score then they win
+    if scores[1] > scores[0]:
         print(f"{names[1]} wins.")
         return names[1], players_scores[1]
+        return names[1], scores[1]
+        #If both players have the same score then the game is a draw
     print("The game is a draw.")
     return None
 
@@ -109,8 +130,7 @@ def play(state, agentA, agentB):
 # -----------------------------------------------------------------------
 def tester():
 
-    # This is a small fake player that plays a fixed list of moves in order
-    # It lets us force illegal moves, Z, and exact move sequences
+    # This is a fake player that plays a fixed list of moves in order so that we can test illegal moves, Z, and scoring
     class ScriptedPlayer:
         def __init__(self, name, moves):
             self.name = name
