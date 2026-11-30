@@ -6,6 +6,8 @@
 mediapipe
 numpy<2
 opencv-python
+pillow
+pillow-heif      # lets auto-crop.py open iPhone .heic photos
 
 # Part 2: data analysis, training, evaluation
 pandas
