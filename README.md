@@ -30,7 +30,7 @@
 
    On Windows, you can also open that URL in a browser and save the file in the project folder.
 
-6. **Get the dataset.** The photos aren't stored in Git because they contain student IDs and are too large. Download `dataset.zip` from https://drive.google.com/file/d/1xmrubT7nJGKc86IZw1mLG6S5lnsE9Y7s/view?usp=sharing and unzip it in the project folder, so you end up with `dataset/A/...`, `dataset/B/...` and so on.
+6. **Get the dataset.** The photos aren't stored in Git because they contain student IDs and are too large. Download `dataset.zip` from https://drive.google.com/file/d/1v_VJyuu0ep3DJZq5raSSUVBubUpIicqm/view?usp=sharing and unzip it in the project folder, so you end up with `dataset/A/...`, `dataset/B/...` and so on.
 
 7. **Open the project in VS Code.** In GitHub Desktop, use Repository → Open in Visual Studio Code.
 
