@@ -2,3 +2,4 @@
 /dataset
 /hand_landmarker.task
 .auto-crop.py
+*.zip
