@@ -11,20 +11,17 @@ Module: a3_game.py
 from a1_state import State
 from a2_agent import Agent
 
-
-# -----------------------------------------------------------------------
-# play() - This simulates a full game of Hinger between two players
-# agentA and agentB are Agent objects, or None for a human player
-# -----------------------------------------------------------------------
+#simulates the ffull game of Hinger between two players
 def play(state, agentA, agentB):
 
     # -------------------------------------------------------------------
-    # Task 3.1: Setting up the players so they can take turns
+    # Task 3.1: Alternate turns between agentA and agentB
     # -------------------------------------------------------------------
+    #Players are stored in a list so that thy can be accessed by an index
     agents = [agentA, agentB]
     names = []
     for i in range(2):
-        # A human player has no name so they get called Human A or Human B
+        # If the agent is none, then the player is human and so it will call them human A or human B 
         if agents[i] is None:
             names.append('Human ' + 'AB'[i])
         else:
@@ -33,77 +30,97 @@ def play(state, agentA, agentB):
     # Both players start with 100 points
     players_scores = [100, 100]
 
-    # agentA moves first so the turn starts at index 0
+    # agentA moves first as it is stored at index 0
     turn = 0
 
     print("Starting board:")
     print(state)
 
-    # This keeps playing while there are still counters on the board
+    # The game play loops until there are no more counters  
     while not state.is_game_over():
         current_agent = agents[turn]
         # The other player is always the opposite index (0 -> 1, 1 -> 0)
         opponent_index = 1 - turn
+        # calculates the opponents index is the current player = 0 then the opponent =1
+        other = 1 - turn
         print(f"{names[turn]}'s turn")
 
-        # A human types their move and an agent works it out itself
         if current_agent is None:
+            #When a person enters a letter it takes away the whitespace and makes it uppercase
             move = input("Enter a move (A-Y, or Z to end the game): ").strip().upper()
         else:
+            #lets the current agent choose its next move depending on the current state of the board
             move = current_agent.next_move(state)
         print(f"{names[turn]} plays {move}")
 
         # ---------------------------------------------------------------
-        # Task 3.2: Z means the player declares the end of the game
-        # This is checked before move() because move('Z') returns False
-        # and it should not be counted as an illegal move
+        # Task 3.2: Detects when the game is over 
         # ---------------------------------------------------------------
+        #if a player chooses Z then the game automatically ends and they loose the game
         if move == 'Z':
             print(f"{names[turn]} declared the end of the game with Z and loses.")
             print(f"{names[opponent_index]} wins with {players_scores[opponent_index]} points.")
             return names[opponent_index], players_scores[opponent_index]
 
         # ---------------------------------------------------------------
-        # Task 3.3: Illegal moves - an empty cell, a cell that doesn't
-        # exist, or anything that isn't a letter (e.g. None) ends the game
-        # is_legal() returns False for all of these so nothing crashes
+        # Task 3.3: Detects when a player makes an illegal move
         # ---------------------------------------------------------------
         if not state.is_legal(move):
+            #this checks for an invalid move and if it's invalid then the game terminaes and the opponent wins
             print(f"{move} is an illegal move, so {names[turn]} loses.")
             print(f"{names[opponent_index]} wins with {players_scores[opponent_index]} points.")
             return names[opponent_index], players_scores[opponent_index]
 
-        # The cost and hinger bonus are worked out BEFORE the move is made
-        # because the brief says they are taken at the time of the move
+        #Converts the letter into row or column for the board 
         row, col = state.letter_to_cell(move)
         move_cost = state.cost(move)
         hinger_bonus = 0
+        #this calculates how much the move is worth and if its a hinger then it adds 100 to the score 
+        cost = state.cost(move)
+        bonus = 0
         if state.is_hinger(row, col):
             hinger_bonus = 100
         players_scores[turn] = players_scores[turn] - move_cost + hinger_bonus
+            bonus = 100
+            #this updates the players score based on the how much the move costs and if it was a hinger 
+        scores[turn] = scores[turn] - cost + bonus
 
-        # Now the counter is actually removed from the board
         state.move(move)
 
         print(f"Cost: {move_cost}, hinger bonus: {hinger_bonus}")
         print(f"Scores: {names[0]} = {players_scores[0]}, {names[1]} = {players_scores[1]}")
+        #this prints the cost, bonus and updated scores and the state of the board after the move
+        print(f"Cost: {cost}, hinger bonus: {bonus}")
+        print(f"Scores: {names[0]} = {scores[0]}, {names[1]} = {scores[1]}")
         print(state)
 
         # Switch to the other player
         turn = opponent_index
+        turn = other
 
     # -------------------------------------------------------------------
-    # Task 3.2: The game is over because all counters have been removed
-    # The player with the higher score wins, equal scores is a draw
+    # Task 3.2: This finalises the out come of the game 
     # -------------------------------------------------------------------
+
+   
+   #After all of the ocunters have been removed it prints the final scores
     print("All counters have been removed.")
     print(f"Final scores: {names[0]} = {players_scores[0]}, {names[1]} = {players_scores[1]}")
     if players_scores[0] > players_scores[1]:
+    print(f"Final scores: {names[0]} = {scores[0]}, {names[1]} = {scores[1]}")
+
+    #If playerA has the higher score then they win 
+    if scores[0] > scores[1]:
         print(f"{names[0]} wins.")
         return names[0], players_scores[0]
     if players_scores[1] > players_scores[0]:
+        return names[0], scores[0]
+        #If playerB has the higher score then they win
+    if scores[1] > scores[0]:
         print(f"{names[1]} wins.")
         return names[1], players_scores[1]
+        return names[1], scores[1]
+        #If both players have the same score then the game is a draw
     print("The game is a draw.")
     return None
 
@@ -113,9 +130,8 @@ def play(state, agentA, agentB):
 # -----------------------------------------------------------------------
 def tester():
 
-    # This is a small fake player that plays a fixed list of moves in order
-    # It lets us force illegal moves, Z, and exact move sequences
-    class TestPlayer:
+    # This is a fake player that plays a fixed list of moves in order so that we can test illegal moves, Z, and scoring
+    class ScriptedPlayer:
         def __init__(self, name, moves):
             self.name = name
             self.moves = moves
@@ -132,31 +148,36 @@ def tester():
                       [0, 0, 0, 1, 1],
                       [0, 0, 0, 0, 1]])
 
-    # 1. Agent vs Agent on s1
+    # Test 1 - Agent vs Agent
+    #This tests if the two agents can automatically play against eachother 
     print("=== Test 1: Agent vs Agent on s1 ===")
     result = play(make_s1(), Agent(), Agent('Bob'))
     print("Agent vs Agent result:", result)
     print()
 
-    # 2. Playing on an empty cell - C is (0,2) which is 0 in s1
+    # Test 2 playing on an empty cell 
+    #cell C is an empty cell so the player should loose and Bob should win 
     print("=== Test 2: Illegal move on an empty cell ===")
     result = play(make_s1(), TestPlayer('Cheater', ['C']), Agent('Bob'))
     print("Illegal move (expected winner Bob):", result)
     print()
 
-    # 3. Playing a letter that isn't on the board
+    # Test 3 - Playing a letter that isn't on the board
+    #? isnt a valid letter so the player should loose and Bob should win 
     print("=== Test 3: Invalid letter ===")
     result = play(make_s1(), TestPlayer('Cheater', ['?']), Agent('Bob'))
     print("Invalid letter (expected winner Bob):", result)
     print()
 
-    # 4. Declaring Z - B15 moves first, then the stub plays Z and loses
+    # Test 4 - Playing Z to end the game
+    #B15 should win because the agent should play Z
     print("=== Test 4: Player declares Z ===")
     result = play(make_s1(), Agent(), TestPlayer('Quitter', ['Z']))
     print("Z declared (expected winner B15):", result)
     print()
 
-    # 5. Draw - two isolated single counters, each costs 0 and neither is a hinger
+    # Test 5 - Draw 
+    #There are two isolated single counters, each costs 0 and neither is a hinger so bothe players should get 100 points 
     print("=== Test 5: Draw ===")
     draw_board = State([[1, 0, 0, 0, 0],
                         [0, 0, 0, 0, 0],
@@ -167,7 +188,7 @@ def tester():
     print("Draw (expected None):", result)
     print()
 
-    # 6. Correct scoring using the Figure 1.1 sequence
+    # Test 6 - Correct a non-hinger move and a hinger move
     # Alice plays Y (cost 2, no bonus) so her score should be 100 - 2 = 98
     # Bob then plays Z so Alice wins and her score is returned
     print("=== Test 6a: Scoring for Y ===")
@@ -184,15 +205,11 @@ def tester():
     print("Bob after M (expected ('Bob', 197)):", result)
     print()
 
-    # 7. An agent that gives back None should lose, not crash the game
+    # Test 7 - Agent returns None
+    #when the agent returns none it should be treated as an illegal move instead of crashing the game 
     print("=== Test 7: Agent returns None ===")
     result = play(make_s1(), TestPlayer('Broken', [None]), Agent('Bob'))
     print("None move (expected winner Bob):", result)
 
-
-# This runs tester() only when the file is run directly not when it's imported
 if __name__ == '__main__':
     tester()
-
-# Example of a human playing against an agent (not run automatically):
-# play(State([[1, 1, 0, 0, 1], [1, 1, 0, 0, 0], [0, 0, 1, 1, 1], [0, 0, 0, 1, 1], [0, 0, 0, 0, 1]]), None, Agent())
