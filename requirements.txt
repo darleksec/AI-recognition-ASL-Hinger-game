@@ -12,7 +12,6 @@ pillow-heif      # lets auto-crop.py open iPhone .heic photos
 # Part 2: data analysis, training, evaluation
 pandas
 scikit-learn
-joblib
 
 # Plots (Part 1 and Part 2)
 matplotlib

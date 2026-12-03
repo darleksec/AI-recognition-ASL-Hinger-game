@@ -1,4 +1,13 @@
 """
+Hinger Project
+Coursework 001 for: CMP-5058A Artificial Intelligence
+
+Module: extract_features.py
+
+@author: B15 (100487471, 100464192, 100476374, 100464083)
+@date:   03/12/2026
+
+
 extract_features.py - Task 5: turn the cropped ASL photos into feature vectors.
 
 Runs MediaPipe Hand Landmarker on every 256x256 image in the dataset and writes
