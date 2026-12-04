@@ -3,6 +3,6 @@
 /hand_landmarker.task
 *.zip
 .DS_Store
-.auto-crop.py
+auto-crop.py
 
 test
