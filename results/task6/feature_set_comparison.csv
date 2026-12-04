@@ -1,0 +1,5 @@
+features,kNN,DecisionTree,MLP
+raw (63),0.8981,0.8352,0.9437
+"normalised x,y,z (63)",0.8559,0.8397,0.9435
+"normalised x,y (40)",0.8753,0.8474,0.9426
+"final: x,y + 12 distances (52)",0.909,0.8601,0.9518

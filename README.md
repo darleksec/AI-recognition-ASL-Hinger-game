@@ -51,7 +51,12 @@ Run these from the project folder with `AI-CW` activated.
 | Step | Command | Input → output |
 |---|---|---|
 | 1. Crop raw photos (only if you have new raw photos) | `python auto-crop.py --raw "ASL handphoto" --out dataset` | `ASL handphoto/<letter>/*.heic` → `dataset/<letter>/<id>_<letter>_<n>.jpg` (256×256) |
-| 2. Extract landmarks | `python extract_features.py --data dataset --out landmarks_raw.csv` | `dataset/` → `landmarks_raw.csv` |
+| 2. Extract landmarks (Task 5) | `python extract_features.py --data dataset --out landmarks_raw.csv` | `dataset/` → `landmarks_raw.csv` |
+| 3. Data analysis and feature engineering evidence (Task 6) | `python data_analysis.py` | `landmarks_raw.csv` → `results/task6/` |
+| 4. Train, tune and compare classifiers (Task 7) | `python training_and_optimisation.py` | `landmarks_raw.csv` → `models/*.pkl`, `results/` |
+| 5. Play Hinger with ASL signs (Task 8) | `python a3_advGame.py` (`--test` runs the tester) | `models/best_model.pkl` |
+
+The cleaning and feature steps (noise, duplicates, label encoding, outliers, normalising, the 52 engineered features) are in `preprocessing.py`. Training and the game both call `make_features()` from there, so they always use the same features.
 
 Notes on `auto-crop.py`:
 - Add `--letters A` (or `--letters ABC`) to process only those letters, which is useful for a quick test.

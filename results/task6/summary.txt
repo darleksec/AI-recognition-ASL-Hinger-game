@@ -1,0 +1,40 @@
+Images in landmarks_raw.csv: 1241
+Images per student: {'100464083': 296, '100464192': 353, '100476374': 311, '100487471': 281}
+Noise - no hand found by MediaPipe (all 63 values are 0): 25
+Duplicates - identical 63 values: 16
+Labels that are not one letter A-Z: 0
+Images per letter (hand found): min 38 (N), max 54 (P), mean 46.8
+
+Feature ranges (all 21 landmarks together):
+      data axis    min   max   mean   std
+       raw    x  0.112 0.821  0.494 0.113
+       raw    y  0.123 0.887  0.470 0.143
+       raw    z -1.167 0.424 -0.090 0.108
+normalised    x -2.090 1.640 -0.098 0.539
+normalised    y -2.144 1.859 -0.692 0.588
+normalised    z -2.059 0.923 -0.254 0.266
+
+Outliers in the training set (a feature more than 5 standard deviations from the mean of its letter): 4 -> removed from the training set
+   100464192_H_3.jpg (label H)
+   100464192_K_14.jpg (label K)
+   100464083_P_10.jpg (label P)
+   100464192_P_13.jpg (label P)
+
+Feature sets, mean 5-fold CV accuracy with default settings (training students only):
+                      features    kNN  DecisionTree    MLP
+                      raw (63) 0.8981        0.8352 0.9437
+         normalised x,y,z (63) 0.8559        0.8397 0.9435
+           normalised x,y (40) 0.8753        0.8474 0.9426
+final: x,y + 12 distances (52) 0.9090        0.8601 0.9518
+
+Decision Tree feature importance: the 12 engineered distances give 58% of the total importance (they are 12 of the 52 features).
+Top 10: thumb-tip20 0.126, tip8-tip12 0.100, thumb-tip8 0.094, y8 0.082, thumb-tip16 0.081, x4 0.076, x12 0.042, thumb-tip12 0.042, x13 0.041, tip12-tip16 0.041
+
+PCA on the 52 features: components needed for 90% / 95% / 99% of the variance: 6 / 8 / 16
+kNN 5-fold CV accuracy after PCA:
+ components  kNN_cv_accuracy
+          5           0.8183
+         10           0.8678
+         20           0.9005
+         30           0.9078
+         52           0.9090

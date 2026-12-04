@@ -14,7 +14,7 @@ Only how the human chooses a move is new:
 
     image file or camera snapshot
         -> MediaPipe: 21 landmarks = 63 numbers (x, y, z)  (same as extract_features.py)
-        -> normalise(): same preprocessing as training      (preprocessing.py)
+        -> make_features(): same preprocessing as training (preprocessing.py)
         -> trained classifier (loaded ONCE, kept in memory)
         -> letter 'A'-'Z' -> Hinger move: 'A'-'Y' = a cell, 'Z' = declare the end
 
@@ -39,7 +39,7 @@ from a1_state import State
 from a2_agent import Agent
 from a3_game import play
 from extract_features import N_LANDMARKS, landmarks_from_image, make_detector
-from preprocessing import FEATURE_COLS, normalise
+from preprocessing import FEATURE_COLS, make_features
 
 IMAGE_SIZE = 256            # the training photos were square crops resized to 256x256
 ENTER_KEYS = (13, 10, 32)   # RETURN (13 on Mac/Windows, 10 on some Linux builds) or SPACE
@@ -74,9 +74,9 @@ class ASLPlayer:
     # -------------------------------------------------------------------
     def classify(self, values):
         """63 raw MediaPipe values -> (letter, confidence).
-        Applies exactly the same normalise() as training, so the classifier
+        Applies exactly the same make_features() as training, so the classifier
         sees features in the same form it was trained on."""
-        features = [normalise(values)]
+        features = [make_features(values)]
         letter = str(self.model.predict(features)[0])
         confidence = None
         if hasattr(self.model, 'predict_proba'):
@@ -305,7 +305,8 @@ def tester(model_path='models/best_model.pkl', landmarker_path='hand_landmarker.
     #    held-out student's rows of landmarks_raw.csv here should give the
     #    same test accuracy that training_and_optimisation.py reported.
     #    The rows are cleaned the same way as prepare() does in training, but
-    #    classify() is given the RAW values, so it must do the normalising itself.
+    #    classify() is given the RAW values, so it must make the features itself.
+    #    (Training also removes outliers, but only from the training set, never the test set.)
     data = pd.read_csv('landmarks_raw.csv', dtype={'student_id': str})
     data = data[data['detected'] == 1].drop_duplicates(subset=FEATURE_COLS)
     test_student = data['student_id'].max()      # training holds out the last student by default

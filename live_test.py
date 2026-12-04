@@ -16,7 +16,7 @@ which a hand is detected is then scored against that letter. Press 0 to stop
 scoring, ESC to quit. A per-letter accuracy table is printed and saved to
 results/live_accuracy.csv on exit.
 
-Uses exactly the same normalise() as training (preprocessing.py), so this also
+Uses exactly the same make_features() as training (preprocessing.py), so this also
 checks that the live pipeline matches the training pipeline (Task 8).
 
 Usage:
@@ -38,7 +38,7 @@ import mediapipe as mp
 from mediapipe.tasks import python as mp_python
 from mediapipe.tasks.python import vision
 
-from preprocessing import normalise
+from preprocessing import make_features
 
 STABLE_FRAMES = 10          # same prediction this many frames in a row = "stable"
 IMAGE_SIZE = 256            # training photos were square crops resized to 256x256
@@ -71,7 +71,7 @@ def frame_to_square(frame):
 
 def predict(model, values):
     """Return (letter, confidence) for 63 raw landmark values."""
-    features = [normalise(values)]
+    features = [make_features(values)]
     letter = model.predict(features)[0]
     confidence = None
     if hasattr(model, "predict_proba"):

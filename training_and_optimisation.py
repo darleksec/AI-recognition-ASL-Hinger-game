@@ -32,7 +32,7 @@ import sklearn.tree as tree
 from sklearn.neural_network import MLPClassifier
 
 from knn import KNN
-from preprocessing import prepare
+from preprocessing import prepare, find_outliers
 
 DATA_FILE = 'landmarks_raw.csv'
 RESULTS = Path('results')
@@ -101,7 +101,7 @@ def make_classifier(name, params):
 # Task 7.6: Loading and splitting the data
 # -----------------------------------------------------------------------
 
-#This loads the landmarks, cleans and normalises them (preprocessing.py)
+#This loads the landmarks, cleans them and makes the engineered features (preprocessing.py, Task 6)
 #and returns the features X, the labels y and the student each row came from
 def load_data():
     data = pd.read_csv(DATA_FILE, dtype={'student_id': str})
@@ -323,6 +323,10 @@ def main():
 
     X, y, students = load_data()
     X_train, X_test, y_train, y_test = split_by_person(X, y, students, TEST_STUDENT)
+    #Task 6: outliers are removed from the training set only, the test set is left as it is
+    keep = np.array(find_outliers(X_train.tolist(), y_train.tolist()))
+    X_train, y_train = X_train[keep], y_train[keep]
+    print(f"Removed {int((~keep).sum())} outliers from the training set")
     print(f"Training set: {len(X_train)} images from 3 students, test set: {len(X_test)} images from student {TEST_STUDENT}")
     plot_class_distribution(y_train, y_test)
 
