@@ -1,5 +1,14 @@
 """
-auto_crop.py - Crop and resize raw ASL hand photos to the coursework format.
+Hinger Project
+Coursework 001 for: CMP-5058A Artificial Intelligence
+
+Module: auto-crop.py
+
+@author: B15 (100487471, 100464192, 100476374, 100464083)
+@date:   24/11/2026
+
+
+auto-crop.py - Task 4: Crop and resize raw ASL hand photos to the coursework format.
 
 MediaPipe finds the hand (from its 21 landmarks); PIL does everything else:
 EXIF rotation fix, square crop with a margin, padding at image edges, resize

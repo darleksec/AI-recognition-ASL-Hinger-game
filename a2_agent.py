@@ -43,7 +43,7 @@ class Agent:
         #Number of states examined in the last search
         self.nodes_count = 0
         #Number of simulations Monte Carlo runs for each move
-        self.mtcs_runs = 300
+        self.mcts_runs = 300
 
     # -------------------------------------------------------------------
     # Task 2.2: String representation of the agent
@@ -240,7 +240,7 @@ class Agent:
     def mcts_move(self, state):
         root_node = Node(state.state_clone())
 
-        for _ in range(self.mtcs_runs):
+        for _ in range(self.mcts_runs):
             node = root_node
 
             #SELECTION: goes down the tree while every move has been tried
@@ -265,7 +265,7 @@ class Agent:
             #SIMULATION: plays the rest of the game randomly
             result = self.random_move(node)
 
-            #BACKPROPGATION: updates every node on the path back to the root
+            #BACKPROPAGATION: updates every node on the path back to the root
             while node is not None:
                 node.visits += 1
                 node.wins += result
