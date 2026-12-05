@@ -6,28 +6,6 @@ Module: extract_features.py
 
 @author: B15 (100487471, 100464192, 100476374, 100464083)
 @date:   03/12/2026
-
-
-extract_features.py - Task 5: turn the cropped ASL photos into feature vectors.
-
-Runs MediaPipe Hand Landmarker on every 256x256 image in the dataset and writes
-one CSV row per image:
-
-    filename, student_id, label, detected, x0, y0, z0, x1, y1, z1, ... x20, y20, z20
-
-- x, y are normalised to the image width/height (0..1); z is MediaPipe's
-  estimated depth relative to the wrist (smaller = closer to the camera).
-- If MediaPipe finds no hand, all 63 values are set to 0.0 and detected = 0,
-  as the coursework brief requires. These rows are treated as noise in Task 6.
-- student_id is kept so the train/test split can be done by person
-  (see training_and_optimisation.py).
-
-Expected layout (output of auto_crop.py + manual checks):
-    dataset/A/100312345_A_1.jpg ... dataset/Z/..._Z_10.jpg
-
-Usage:
-    python extract_features.py --data dataset --out landmarks_raw.csv \
-                               --model hand_landmarker.task
 """
 
 import argparse
@@ -40,70 +18,92 @@ import mediapipe as mp
 from mediapipe.tasks import python as mp_python
 from mediapipe.tasks.python import vision
 
+#MediaPipe finds 21 landmarks on a hand
 N_LANDMARKS = 21
+#These are the types of image file that are read
 IMAGE_EXTS = {".jpg", ".jpeg", ".png"}
 
 
+# -----------------------------------------------------------------------
+# Task 5.1: Setting up MediaPipe
+# -----------------------------------------------------------------------
+
+#This creates the MediaPipe hand detector, it looks for one hand in each photo
 def make_detector(model_path):
-    """Single-image MediaPipe hand landmarker that looks for one hand."""
     options = vision.HandLandmarkerOptions(
         base_options=mp_python.BaseOptions(model_asset_path=model_path),
         running_mode=vision.RunningMode.IMAGE,
         num_hands=1,
+        #A lower confidence means MediaPipe finds the hand in more photos
         min_hand_detection_confidence=0.3,
     )
     return vision.HandLandmarker.create_from_options(options)
 
 
+# -----------------------------------------------------------------------
+# Task 5.2: From an image to a feature vector
+# -----------------------------------------------------------------------
+
+#This gives the column names for the CSV file
 def header():
-    """Column names: metadata, then x0, y0, z0 ... x20, y20, z20."""
     cols = ["filename", "student_id", "label", "detected"]
     for i in range(N_LANDMARKS):
         cols += [f"x{i}", f"y{i}", f"z{i}"]
     return cols
 
-
+#This finds the landmarks in one photo and returns detected the 63 values
 def landmarks_from_image(path, detector):
-    """Return (detected, list of 63 floats) for one image."""
+    #Opens the photo the right way up and in RGB colour
     img = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
     result = detector.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.asarray(img)))
+    #If no hand is found all of the 63 values are set to 0
     if not result.hand_landmarks:
         return 0, [0.0] * (3 * N_LANDMARKS)
+    #Puts the x, y and z of every landmark into one list
     values = []
     for lm in result.hand_landmarks[0]:
         values += [lm.x, lm.y, lm.z]
     return 1, values
 
-
+#This gets the student ID from the start of the file name
 def student_id_from_name(filename):
-    """'100312345_A_1.jpg' -> '100312345' (file naming convention from Task 4)."""
     return filename.split("_")[0]
 
 
+# -----------------------------------------------------------------------
+# Task 5.3: Building the feature file
+# -----------------------------------------------------------------------
+
+#This goes through every letter folder in the dataset and saves one row per photo in the CSV file
 def main(data_dir, out_csv, model_path):
     detector = make_detector(model_path)
     rows, missed = [], {}
 
+    #Each folder is one letter and its name is the label
     for letter_dir in sorted(p for p in Path(data_dir).iterdir() if p.is_dir()):
         label = letter_dir.name.upper()
         for img_path in sorted(p for p in letter_dir.iterdir() if p.suffix.lower() in IMAGE_EXTS):
             detected, values = landmarks_from_image(img_path, detector)
             rows.append([img_path.name, student_id_from_name(img_path.name), label, detected] + values)
+            #Counts the photos with no hand found for each letter
             if not detected:
                 missed[label] = missed.get(label, 0) + 1
 
+    #Writes the column names and then every row to the CSV file
     with open(out_csv, "w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(header())
         writer.writerows(rows)
 
-    # Summary for the report: how many images per letter MediaPipe could not read
+    #Prints how many rows were saved and how many photos had no hand found
     total_missed = sum(missed.values())
     print(f"Wrote {len(rows)} rows to {out_csv}")
     print(f"No hand detected in {total_missed} image(s)"
           + (": " + ", ".join(f"{k}={v}" for k, v in sorted(missed.items())) if missed else ""))
 
 
+#This runs main only when the file is run directly not when it's imported
+#The dataset folder, CSV file and MediaPipe model can be changed when it is run
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="dataset")

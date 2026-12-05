@@ -258,6 +258,6 @@ def tester():
     print("Empty board game over (expected True):", empty.is_game_over())
 
 
-#This runs tester() only when the file is run directly not when it's imported
+#This runs tester only when the file is run directly not when it's imported
 if __name__ == '__main__':
     tester()

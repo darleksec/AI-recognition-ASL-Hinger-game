@@ -49,7 +49,7 @@ class Agent:
     # Task 2.2: String representation of the agent
     # -------------------------------------------------------------------
     def __str__(self):
-        return f"Agent {self.name} (modes: {', '.join(self.modes)})"
+        return f"{self.name} (modes: {', '.join(self.modes)})"
 
     # -------------------------------------------------------------------
     # Task 2.3: next_move() - returns a legal move letter or None
@@ -283,11 +283,13 @@ def tester():
     agent = Agent()
     print(agent)
 
-    print("Name (expected B15):", agent.name)
+    #With no name the agent uses our group name, as the brief asks
+    print("Default name (expected B15):", agent.name)
     print("Has minimax and alphabeta (expected True):",
           'minimax' in agent.modes and 'alphabeta' in agent.modes)
 
-    print(Agent('Bob'))
+    #An agent can also be given its own name
+    print(Agent('Agent B'))
 
     sample_board = State([[1, 1, 0, 0, 1],
                 [1, 1, 0, 0, 0],
@@ -350,6 +352,6 @@ def tester():
               f"time {end_time - start_time:.4f} s")
 
 
-# This runs tester() only when the file is run directly not when it is imported
+# This runs tester only when the file is run directly not when it is imported
 if __name__ == '__main__':
     tester()
