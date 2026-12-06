@@ -31,7 +31,7 @@
 
    On Windows, you can also open that URL in a browser and save the file in the project folder.
 
-6. **Get the dataset.** The photos aren't stored in Git because they contain student IDs and are too large. Download `dataset 2.zip` from https://drive.google.com/file/d/1v_VJyuu0ep3DJZq5raSSUVBubUpIicqm/view?usp=sharing and unzip it in the project folder, so you end up with `dataset/A/...`, `dataset/B/...` and so on.
+6. **Get the dataset.** The photos aren't stored in Git because they contain student IDs and are too large. Download `dataset 2.zip` from https://drive.google.com/file/d/1v_VJyuu0ep3DJZq5raSSUVBubUpIicqm/view?usp=sharing and unzip it in the project folder, so you end up with `dataset/A/...`, `dataset/B/...` and so on. Every photo was cropped manually to a 256x256 square around the hand before it was added to the dataset.
 
 7. **Open the project in VS Code.** In GitHub Desktop, use Repository → Open in Visual Studio Code.
 
@@ -40,7 +40,7 @@
 9. **Check it works.** Run this in VS Code's terminal:
 
    ```bash
-   python -c "import mediapipe, sklearn, pillow_heif, os; assert os.path.exists('hand_landmarker.task'), 'model missing'; assert os.path.isdir('dataset'), 'dataset missing'; print('ready')"
+   python -c "import mediapipe, sklearn, os; assert os.path.exists('hand_landmarker.task'), 'model missing'; assert os.path.isdir('dataset'), 'dataset missing'; print('ready')"
    ```
 
    If it prints `ready`, you can start working.
@@ -51,19 +51,12 @@ Run these from the project folder with `AI-CW` activated.
 
 | Step | Command | Input → output |
 |---|---|---|
-| 1. Crop raw photos (only if you have new raw photos) | `python auto-crop.py --raw "ASL handphoto" --out dataset` | `ASL handphoto/<letter>/*.heic` → `dataset/<letter>/<id>_<letter>_<n>.jpg` (256×256) |
-| 2. Extract landmarks (Task 5) | `python extract_features.py --data dataset --out landmarks_raw.csv` | `dataset/` → `landmarks_raw.csv` |
-| 3. Data analysis and feature engineering evidence (Task 6) | `python data_analysis.py` | `landmarks_raw.csv` → `results/task6/` |
-| 4. Train, tune and compare classifiers (Task 7) | `python training_and_optimisation.py` | `landmarks_raw.csv` → `models/*.pkl`, `results/` |
-| 5. Play Hinger with ASL signs (Task 8) | `python a3_advGame.py` (`--test` runs the tester) | `models/best_model.pkl` |
+| 1. Extract landmarks (Task 5) | `python extract_features.py --data dataset --out landmarks_raw.csv` | `dataset/` → `landmarks_raw.csv` |
+| 2. Data analysis and feature engineering evidence (Task 6) | `python data_analysis.py` | `landmarks_raw.csv` → `results/task6/` |
+| 3. Train, tune and compare classifiers (Task 7) | `python training_and_optimisation.py` | `landmarks_raw.csv` → `models/*.pkl`, `results/` |
+| 4. Play Hinger with ASL signs (Task 8) | `python a3_advGame.py` (`--test` runs the tester) | `models/best_model.pkl` |
 
 The cleaning and feature steps (noise, duplicates, label encoding, outliers, normalising, the 52 engineered features) are in `preprocessing.py`. Training and the game both call `make_features()` from there, so they always use the same features.
-
-Notes on `auto-crop.py`:
-- Add `--letters A` (or `--letters ABC`) to process only those letters, which is useful for a quick test.
-- The student ID is read from the start of each raw filename (`100476374_A_1.heic`). `--student-id` is only needed for photos named something like `IMG_001.heic`.
-- It never modifies `ASL handphoto/`. It rebuilds the output folder, so running it again overwrites `dataset/`.
-- Photos where no hand was found are listed in `dataset/failed.txt` so you can crop them by hand.
 
 ## What is not in Git
 
@@ -71,7 +64,6 @@ These are listed in `.gitignore`, so each machine needs its own copy:
 
 | Path | How to get it |
 |---|---|
-| `ASL handphoto/` | Raw photos. Only needed to re-crop; ask the photo owner. |
 | `dataset/` | Unzip `dataset.zip` from the shared drive (step 6). |
 | `hand_landmarker.task` | Download it (step 5). |
 
