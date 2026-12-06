@@ -20,15 +20,22 @@ from a1_state import State
 class Node:
 
     def __init__(self, state, parent=None, letter=None, agent_turn=True, score=0):
-        self.state = state              #State of the board 
-        self.parent = parent            #This is the previous position in the tree, it passes the simulation results back up
-        self.letter = letter            #This is the move that led to this node
-        self.agent_turn = agent_turn    #If it is the agents turn then it will be true
-        self.score = score              #the score is the agent score minus the opponent score so far 
-        self.children = []              
-        self.untried = state.legal_moves()  
-        self.visits = 0                 #Looks at how many simulations passed through
-        self.wins = 0.0                 #This stores the total result of the simulations
+        #State of the board
+        self.state = state
+        #This is the previous position in the tree, it passes the simulation results back up
+        self.parent = parent
+        #This is the move that led to this node
+        self.letter = letter
+        #If it is the agents turn then it will be true
+        self.agent_turn = agent_turn
+        #The score is the agent score minus the opponent score so far
+        self.score = score
+        self.children = []
+        self.untried = state.legal_moves()
+        #Looks at how many simulations passed through
+        self.visits = 0
+        #This stores the total result of the simulations
+        self.wins = 0.0
 
 class Agent:
 
@@ -76,7 +83,7 @@ class Agent:
     def move_value(self, state, letter):
         row, col = state.letter_to_cell(letter)
         hinger_bonus = 0
-            #player gets a 100 point bonus if the cell is a hinger minus the points of the move
+        #Player gets a 100 point bonus if the cell is a hinger minus the points of the move
         if state.is_hinger(row, col):
             hinger_bonus = 100
         return hinger_bonus - state.cost(letter)
@@ -203,7 +210,7 @@ class Agent:
             avg_child_result = child.wins / child.visits
             #When it's the opponent's turn the opponent picks what is worst for the agent
             if not node.agent_turn:
-                #the average looks at how well this move has done so far and favours moves that have won
+                #The average looks at how well this move has done so far and favours moves that have won
                 avg_child_result = 1 - avg_child_result
             explore = math.sqrt(2) * math.sqrt(math.log(node.visits) / child.visits)
             if avg_child_result + explore > best_value:
@@ -330,7 +337,7 @@ def tester():
     for mode in agent.modes:
         print(f"{mode} move on hinger board (expected H):", agent.next_move(hinger_board, mode))
 
-    #the agent has to play it as there is only 1 counter left 
+    #The agent has to play it as there is only 1 counter left 
     last_counter = State([[0, 0, 0, 0, 0],
                 [0, 0, 0, 0, 0],
                 [0, 0, 0, 0, 0],
@@ -342,7 +349,7 @@ def tester():
     empty_board = State([[0] * 5 for _ in range(5)])
     print("Move on empty board (expected None):", agent.next_move(empty_board))
 
-    # Full board: shows how much time alpha-beta saves compared with minimax
+    #Full board: shows how much time alpha-beta saves compared with minimax
     full_board = State([[1] * 5 for _ in range(5)])
     for mode in ['minimax', 'alphabeta']:
         start_time = time.perf_counter()
@@ -352,6 +359,6 @@ def tester():
               f"time {end_time - start_time:.4f} s")
 
 
-# This runs tester only when the file is run directly not when it is imported
+#This runs tester only when the file is run directly not when it is imported
 if __name__ == '__main__':
     tester()

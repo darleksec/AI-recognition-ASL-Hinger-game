@@ -88,7 +88,7 @@ def feature_ranges(data, lines):
     table.to_csv(OUT / 'feature_ranges.csv', index=False)
     lines.append("\nFeature ranges (all 21 landmarks together):\n" + table.to_string(index=False))
 
-    #This makes boxplots of the raw values which are on tht left and the normalised values which are on the right
+    #This makes boxplots of the raw values which are on the left and the normalised values which are on the right
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
     for ax, (name, values) in zip(axes, [('raw MediaPipe values', raw), ('after normalise()', moved)]):
         ax.boxplot([values[:, a::3].ravel() for a in range(3)], tick_labels=['x', 'y', 'z'], showfliers=False)
