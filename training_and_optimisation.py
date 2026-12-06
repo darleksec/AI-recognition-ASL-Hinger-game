@@ -8,14 +8,6 @@ Module: training_and_optimisation.py
 @date:   03/12/2026
 """
 
-#This file trains, tunes and compares three classifiers (Task 7):
-#   - k-Nearest Neighbours (our own from knn.py, as the brief asks)
-#   - Decision Tree (sklearn)
-#   - Multi-layer Perceptron neural network (sklearn)
-#For each one it gets a baseline with the default settings, tunes two or more hyperparameters
-#with 5-fold cross-validation, retrains the best setting, tests it and saves it for the game (Task 8)
-#Run: python training_and_optimisation.py (the results go in results/ and the models in models/)
-
 import pickle
 import random
 import time
