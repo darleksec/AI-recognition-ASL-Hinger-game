@@ -18,7 +18,8 @@
    ```bash
    conda create -n AI-CW "python=3.12" -y
    conda activate AI-CW
-   cd path/to/AI-recognition-ASL-Hinger-game
+                                         
+
    pip install -r requirements.txt
    ```
 
