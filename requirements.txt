@@ -7,15 +7,10 @@ mediapipe
 numpy<2
 opencv-python
 pillow
-pillow-heif      # lets auto-crop.py open iPhone .heic photos
 
 # Part 2: data analysis, training, evaluation
 pandas
 scikit-learn
 
-# Plots (Part 1 and Part 2)
+# Plots (Part 2)
 matplotlib
-seaborn
-
-# Optional: Part 1 game GUI (Task 3 extension)
-pygame

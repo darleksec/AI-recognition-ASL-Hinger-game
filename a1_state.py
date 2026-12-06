@@ -8,26 +8,26 @@ Module: a1_state.py
 @date:   23/10/2026
 """
 
-# State represents one particular configuration of the Hinger board
-# Each cell of grid holds the number of counters in that cell:
-# If it is 0 then the cell is empty
-# If it is more than 0 then the cell is active
+#State represents one particular configuration of the Hinger board
+#Each cell of grid holds the number of counters in that cell:
+#If it is 0 then the cell is empty
+#If it is more than 0 then the cell is active
 
 class State:
-    # Size of the Hinger board (5x5)
+    #Size of the Hinger board (5x5)
     size = 5 
 
     # -------------------------------------------------------------------
-    # Task 1.1: Initialiser - This recives a 2D list grid as a parameter 
+    # Task 1.1: Initialiser - This receives a 2D list grid as a parameter 
     # -------------------------------------------------------------------
     def __init__(self, grid):
         
-        # Checks that the grid has the correct number of rows and columns
+        #Checks that the grid has the correct number of rows and columns
         assert len(grid) == State.size
         for row in grid:
             assert len(row) == State.size
 
-        # This copies each row so even if the state changes the original list doesn't change
+        #This copies each row so even if the state changes the original list doesn't change
         self.grid = [row[:] for row in grid]
 
     # ----------------------------------------------------------------------------------------------------------
@@ -36,9 +36,9 @@ class State:
     def __str__(self):
     
         out = ''
-        # This loops through the board one row at a time
+        #This loops through the board one row at a time
         for row in self.grid:
-            # It puts a space between each cell value and ends the row without any borders 
+            #It puts a space between each cell value and ends the row without any borders 
             out += ' '.join(str(cell) for cell in row) + '\n'
         return out
 
@@ -46,7 +46,7 @@ class State:
     # Task 1.7: Additional Utility methods
     # -------------------------------------------------------------------
     
-    #This returns a seperate copy of this state 
+    #This returns a separate copy of this state 
     def state_clone(self):
         return State(self.grid)
 
@@ -62,31 +62,31 @@ class State:
    #This converts letters into a row and column position but if a board letter isn't entered then it will return nothing 
     def letter_to_cell(self, letter):
         
-        # The only board letters are single capital letters from A to Y
+        #The only board letters are single capital letters from A to Y
         if not isinstance(letter, str) or len(letter) != 1:
             return None
         if letter < 'A' or letter > 'Y':
             return None
-        # A-Y is index 0-24
+        #A-Y is index 0-24
         index = ord(letter) - ord('A')
-        # Each row has 5 cells so the divmod gives (row, column)
+        #Each row has 5 cells so the divmod gives (row, column)
         return divmod(index, State.size)
 
     #This will convert the row and column position into its move letter according to the move-encoding scheme 
     def position_to_letter(self, row, col):
         return chr(ord('A') + row * State.size + col)
 
-    #This returns back the list of all the postiions that are adjacent to the row and column 
+    #This returns back the list of all the positions that are adjacent to the row and column 
     def adjacent_cells(self, row, col):
         result = []
         for dr in [-1, 0, 1]:
             for dc in [-1, 0, 1]:
-                # This skips the cell
+                #This skips the cell
                 if dr == 0 and dc == 0:
                     continue
                 r = row + dr
                 c = col + dc
-                # This only keeps the positions that are on the board
+                #This only keeps the positions that are on the board
                 if 0 <= r < State.size and 0 <= c < State.size:
                     result.append((r, c))
         return result
@@ -136,7 +136,7 @@ class State:
         return len(self.legal_moves()) == 0
 
     # ------------------------------------------------------------------------------
-    # Task 1.3: move() recieves a letter that represents a move if it is legitimate
+    # Task 1.3: move() receives a letter that represents a move if it is legitimate
     # -------------------------------------------------------------------------------
     def move(self, letter):
         #This checks if the move is legitimate then it performs the corresponding action when it receives a letter A-Y
@@ -258,6 +258,6 @@ def tester():
     print("Empty board game over (expected True):", empty.is_game_over())
 
 
-#This runs tester() only when the file is run directly not when it's imported
+#This runs tester only when the file is run directly not when it's imported
 if __name__ == '__main__':
     tester()
