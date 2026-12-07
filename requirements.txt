@@ -1,4 +1,4 @@
-# Hinger Game with Sign Language — CMP-5058A coursework
+# Hinger Game with Sign Language — CMP-6058A coursework
 # Python 3.12 (conda env: AI-CW)
 # Install with: pip install -r requirements.txt
 
